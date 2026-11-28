@@ -95,7 +95,7 @@ main{max-width:1120px;margin:auto;padding:34px 20px 64px}
 </main>
 <script>
 const $=s=>document.querySelector(s);
-let all=[];
+let all=[];let activeCategoryGroup=[];
 const fmt=n=>Number(n||0).toLocaleString();
 const safeDate=s=>{if(!s)return "Unknown";const d=new Date(s);return Number.isNaN(d.getTime())?"Unknown":d.toLocaleDateString()};
 function normalizeReport(d){
@@ -125,7 +125,7 @@ function sorted(list){
 }
 function render(){
  const q=$("#search").value.trim().toLowerCase(),cat=$("#category").value;
- const list=sorted(all.filter(r=>(!cat||r.category===cat)&&[r.full_name,r.description,r.category,r.topics.join(" ")].join(" ").toLowerCase().includes(q)));
+ const list=sorted(all.filter(r=>(cat?r.category===cat:(!activeCategoryGroup.length||activeCategoryGroup.includes(r.category)))&&[r.full_name,r.description,r.category,r.topics.join(" ")].join(" ").toLowerCase().includes(q)));
  $("#cards").replaceChildren();$("#rows").replaceChildren();
  if(!list.length){$("#cards").append(make("p","muted","No matching projects. Try another search or category."));return;}
  for(const r of list){
@@ -203,7 +203,13 @@ async function load(){
   $("#method").textContent=d.methodology||"TrendScout uses public GitHub repository metadata. Star totals are popularity signals; growth is shown only when historical snapshots are available.";
   const sel=$("#category"),current=sel.value;sel.replaceChildren(make("option","","All categories"));sel.firstChild.value="";
   categories.forEach(c=>{const o=make("option","",c);o.value=c;sel.append(o)});sel.value=current;
+  const params=new URLSearchParams(window.location.search);
+  const categoryGroups={"ai-agents":["AI agent","AI coding agent","agentic workflow","agent evaluation"],"mcp":["MCP server"],"local-ai":["local AI inference","local LLM"],"automation":["AI automation","browser agent","computer use agent","agentic workflow"]};
+  const requestedGroup=(params.get("category")||"").toLowerCase();activeCategoryGroup=categoryGroups[requestedGroup]||[];
+  const requestedSort=params.get("sort");if(["trend","stars","growth","health","recent"].includes(requestedSort))$("#sort").value=requestedSort;
+  if(params.get("focus")==="search"){$("#search").focus();}
   render();
+  if(params.get("focus")==="projects"||requestedSort){setTimeout(()=>document.querySelector("#cards")?.scrollIntoView({behavior:"smooth",block:"start"}),120);}
  }catch(e){$("#notice").textContent="Could not load trend data: "+e.message+" Check the latest scan and GitHub Pages deployment.";$("#notice").classList.add("error");$("#stamp").textContent="Data unavailable";}
 }
 function renderHackerNews(items){const host=$("#hnSignals");host.replaceChildren();if(!items.length){host.textContent="No Hacker News matches in this scan. This source is best-effort and may be temporarily unavailable.";return;}items.slice(0,8).forEach(item=>{const row=make("div","hn-item"),a=make("a","",item.title);a.href=item.hn_url||item.url;a.target="_blank";a.rel="noopener noreferrer";const meta=make("div","hn-meta",fmt(item.points)+" points · "+fmt(item.comments)+" comments · "+safeDate(item.created_at));row.append(a,meta);host.append(row);});}
@@ -211,7 +217,7 @@ function populateCompare(){["compareA","compareB"].forEach(id=>{const sel=$("#"+
 function drawTrendChart(){const canvas=$("#trendChart");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||500,h=190,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const data=all.filter(r=>Number.isFinite(r.stars_30d)).sort((a,b)=>b.stars_30d-a.stars_30d).slice(0,7);if(!data.length){ctx.fillStyle="#9aa9c3";ctx.font="13px system-ui";ctx.fillText("30-day comparisons will appear as history builds.",8,90);return;}const max=Math.max(1,...data.map(x=>Math.abs(x.stars_30d))),barH=17,gap=8,labelW=Math.min(150,w*.42),plotW=w-labelW-42;data.forEach((r,i)=>{const y=8+i*(barH+gap),v=r.stars_30d,bw=Math.max(2,Math.abs(v)/max*plotW);ctx.fillStyle="#9bb0ff";ctx.fillText(r.full_name.slice(0,22),4,y+13);ctx.fillRect(labelW+(v<0?plotW-bw:0),y,bw,barH);ctx.fillStyle="#e8eefc";ctx.fillText((v>0?"+":"")+fmt(v),labelW+plotW+6,y+13);});}
 function compareProjects(){const a=all.find(r=>r.full_name===$("#compareA").value),b=all.find(r=>r.full_name===$("#compareB").value);if(!a||!b){$("#compareResult").textContent="Select two projects to compare their public metrics.";return;}$("#compareResult").textContent=a.full_name+": "+fmt(a.stars)+" stars, "+(a.health_score??"—")+"/100 health · "+b.full_name+": "+fmt(b.stars)+" stars, "+(b.health_score??"—")+"/100 health";}
 $("#compareA").addEventListener("change",compareProjects);$("#compareB").addEventListener("change",compareProjects);
-$("#search").addEventListener("input",render);$("#category").addEventListener("change",render);$("#sort").addEventListener("change",render);$("#refresh").addEventListener("click",load);window.addEventListener("resize",drawTrendChart);
+$("#search").addEventListener("input",render);$("#category").addEventListener("change",()=>{activeCategoryGroup=[];render();});$("#sort").addEventListener("change",render);$("#refresh").addEventListener("click",load);window.addEventListener("resize",drawTrendChart);
 load();
 </script>
 </body>
