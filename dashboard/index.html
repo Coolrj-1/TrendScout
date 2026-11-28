@@ -70,7 +70,7 @@ main{max-width:1120px;margin:auto;padding:34px 20px 64px}
 </head>
 <body>
 <main>
-<div class="top"><div class="brand">TREND RADAR / OPEN SOURCE</div><nav class="stamp" aria-label="Main navigation"><a href="/" aria-label="Home">Home</a> · <a href="/dashboard/" aria-current="page">Projects</a> · <a href="#compare">Compare</a> · <a href="/leaderboard/">Leaderboard</a> · <a href="/good-first-issue/">Contribute</a> · <a href="/creators/">Creator Studio</a> · <a href="/academy/">Academy</a></nav><div class="stamp" id="stamp">Loading latest scan…</div></div>
+<div class="top"><div class="brand">TREND RADAR / OPEN SOURCE</div><nav class="stamp" aria-label="Main navigation"><a href="/" aria-label="Home">Home</a> · <a href="/dashboard/" aria-current="page">Projects</a> · <a href="#compare">Compare</a> · <a href="/leaderboard/">Leaderboard</a> · <a href="/saved/">Saved</a> · <a href="/good-first-issue/">Contribute</a> · <a href="/creators/">Creator Studio</a> · <a href="/academy/">Academy</a></nav><div class="stamp" id="stamp">Loading latest scan…</div></div>
 <header class="hero">
 <h1>Find what's<br>rising on GitHub.</h1>
 <p>Discover emerging developer projects across AI agents, MCP, local inference, desktop automation and creator tools. TrendScout separates measured growth from projects that are still building history.</p>
@@ -170,6 +170,14 @@ function render(){
   if(r.homepage){const hp=make("a","","Project website →");hp.href=r.homepage;hp.target="_blank";hp.rel="noopener noreferrer";details.append(hp);}
   const gh=make("a","","Open repository on GitHub →");gh.href=r.url;gh.target="_blank";gh.rel="noopener noreferrer";details.append(gh);
   card.append(details);
+  const save=make("button","", "☆ Save project");save.type="button";save.style.cssText="align-self:flex-start;background:#203354;color:#e8eefc;border:1px solid #405577;border-radius:8px;padding:8px 11px;cursor:pointer;font:inherit;font-size:12px";
+  const savedKey="trendscout:saved-projects:v1";
+  const getSaved=()=>{try{const x=JSON.parse(localStorage.getItem(savedKey)||"[]");return Array.isArray(x)?x:[]}catch{return []}};
+  const isSaved=()=>getSaved().some(x=>x.url===r.url);
+  const paintSave=()=>{save.textContent=isSaved()?"★ Saved · Remove":"☆ Save project"};
+  paintSave();
+  save.addEventListener("click",()=>{let items=getSaved();if(isSaved()){items=items.filter(x=>x.url!==r.url)}else{items.push({name:r.full_name||"GitHub project",url:r.url,category:r.category,stars:r.stars})}try{localStorage.setItem(savedKey,JSON.stringify(items));paintSave()}catch{save.textContent="Storage unavailable"}});
+  card.append(save);
   $("#cards").append(card);
   const tr=document.createElement("tr"),tdName=document.createElement("td");
   if(validRepoUrl(r.url)){const a=make("a","",r.full_name);a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";tdName.append(a);}else tdName.textContent=r.full_name||"Unknown";
