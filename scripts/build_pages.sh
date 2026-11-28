@@ -251,8 +251,9 @@ cat > "$OUT/_headers" <<'HEADERS'
 HEADERS
 
 # Optional Cloudflare Web Analytics beacon; token is configured as a Pages build variable.
-if [[ -n "${CLOUDFLARE_WEB_ANALYTICS_TOKEN:-}" ]]; then
-  python3 - "$OUT" "$CLOUDFLARE_WEB_ANALYTICS_TOKEN" <<'PY'
+ANALYTICS_TOKEN="${CLOUDFLARE_WEB_ANALYTICS_TOKEN:-a257c858131e4b4db5642f137217950c}"
+if [[ -n "$ANALYTICS_TOKEN" ]]; then
+  python3 - "$OUT" "$ANALYTICS_TOKEN" <<'PY'
 from pathlib import Path
 import json, sys
 root = Path(sys.argv[1])
