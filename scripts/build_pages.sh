@@ -257,7 +257,7 @@ from pathlib import Path
 import json, sys
 root = Path(sys.argv[1])
 token = json.dumps(sys.argv[2])
-snippet = "<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\\"token\\":" + token + "}'></script>"
+snippet = f"""<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token":{token}}}'></script>"""
 injected = 0
 for page in root.rglob("*.html"):
     html = page.read_text(encoding="utf-8")
