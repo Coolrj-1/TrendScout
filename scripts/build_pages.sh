@@ -6,7 +6,7 @@ OUT="$ROOT/public"
 SITE="https://trendscout.pages.dev"
 
 rm -rf "$OUT"
-mkdir -p "$OUT/dashboard" "$OUT/reports" "$OUT/about" "$OUT/privacy-policy" "$OUT/affiliate-disclosure" "$OUT/terms" "$OUT/contact" "$OUT/partners" "$OUT/guides/ai-coding-agents" "$OUT/guides/mcp-servers" "$OUT/guides/using-trendscout" "$OUT/guides/github-repository-health" "$OUT/guides/ai-github-projects-to-watch" "$OUT/guides/find-trending-github-repositories" "$OUT/academy" "$OUT/academy/opencode-basics" "$OUT/academy/local-ai-ollama" "$OUT/academy/mcp-server-basics" "$OUT/academy/kotlin-android-first-app" "$OUT/creators" "$OUT/good-first-issue" "$OUT/leaderboard"
+mkdir -p "$OUT/dashboard" "$OUT/reports" "$OUT/about" "$OUT/privacy-policy" "$OUT/affiliate-disclosure" "$OUT/terms" "$OUT/contact" "$OUT/partners" "$OUT/guides/ai-coding-agents" "$OUT/guides/mcp-servers" "$OUT/guides/using-trendscout" "$OUT/guides/github-repository-health" "$OUT/guides/ai-github-projects-to-watch" "$OUT/guides/find-trending-github-repositories" "$OUT/academy" "$OUT/academy/opencode-basics" "$OUT/academy/local-ai-ollama" "$OUT/academy/mcp-server-basics" "$OUT/academy/kotlin-android-first-app" "$OUT/creators" "$OUT/good-first-issue" "$OUT/leaderboard" "$OUT/saved"
 
 cp "$ROOT/dashboard/index.html" "$OUT/dashboard/index.html"
 cp "$ROOT/reports/latest.json" "$OUT/reports/latest.json"
@@ -19,6 +19,7 @@ cp "$ROOT/content/pages/partners.html" "$OUT/partners/index.html"
 cp "$ROOT/content/pages/creators.html" "$OUT/creators/index.html"
 cp "$ROOT/content/pages/good-first-issue.html" "$OUT/good-first-issue/index.html"
 cp "$ROOT/content/pages/leaderboard.html" "$OUT/leaderboard/index.html"
+cp "$ROOT/content/pages/saved.html" "$OUT/saved/index.html"
 cp "$ROOT/content/guides/ai-coding-agents.html" "$OUT/guides/ai-coding-agents/index.html"
 cp "$ROOT/content/guides/mcp-servers.html" "$OUT/guides/mcp-servers/index.html"
 cp "$ROOT/content/guides/using-trendscout.html" "$OUT/guides/using-trendscout/index.html"
@@ -219,6 +220,7 @@ cat > "$OUT/sitemap.xml" <<'SITEMAP'
   <url><loc>https://trendscout.pages.dev/creators/</loc></url>
   <url><loc>https://trendscout.pages.dev/good-first-issue/</loc></url>
   <url><loc>https://trendscout.pages.dev/leaderboard/</loc></url>
+  <url><loc>https://trendscout.pages.dev/saved/</loc></url>
   <url><loc>https://trendscout.pages.dev/academy/</loc></url>
   <url><loc>https://trendscout.pages.dev/academy/opencode-basics/</loc></url>
   <url><loc>https://trendscout.pages.dev/academy/local-ai-ollama/</loc></url>
