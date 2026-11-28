@@ -264,9 +264,9 @@ for page in root.rglob("*.html"):
     if "static.cloudflareinsights.com/beacon.min.js" in html:
         continue
     if "</head>" in html:
-        html = html.replace("</head>", snippet + "\\n</head>", 1)
+        html = html.replace("</head>", snippet + "\n</head>", 1)
     elif "</body>" in html:
-        html = html.replace("</body>", snippet + "\\n</body>", 1)
+        html = html.replace("</body>", snippet + "\n</body>", 1)
     else:
         continue
     page.write_text(html, encoding="utf-8")
