@@ -109,6 +109,9 @@ section{margin:36px 0}.panel{background:linear-gradient(145deg,#141f35,#10182a);
 </main></body></html>
 HTML
 
+# Publish the standalone premium landing page at the site root.
+cp "$ROOT/content/pages/home.html" "$OUT/index.html"
+
 cat > "$OUT/about/index.html" <<'HTML'
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
