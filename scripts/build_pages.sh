@@ -250,19 +250,27 @@ cat > "$OUT/_headers" <<'HEADERS'
   X-Frame-Options: DENY
 HEADERS
 
-# Optional Cloudflare Web Analytics beacon; token is configured as a Pages build variable.
+# Cloudflare Web Analytics beacon. The token is a public site identifier, not an account credential.
 ANALYTICS_TOKEN="${CLOUDFLARE_WEB_ANALYTICS_TOKEN:-a257c858131e4b4db5642f137217950c}"
-if [[ -n "$ANALYTICS_TOKEN" ]]; then
-  python3 - "$OUT" "$ANALYTICS_TOKEN" <<'PY'
+python3 - "$OUT" "$ANALYTICS_TOKEN" <<'PY'
 from pathlib import Path
 import json, sys
 root = Path(sys.argv[1])
 token = json.dumps(sys.argv[2])
-snippet = "<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{" + chr(34) + "token" + chr(34) + ":" + token + "}'></script>"
+snippet = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":' + token + '}' + '></script>'
+injected = 0
 for page in root.rglob("*.html"):
     html = page.read_text(encoding="utf-8")
-    if "static.cloudflareinsights.com/beacon.min.js" not in html:
-        page.write_text(html.replace("</body>", snippet + "\\n</body>"), encoding="utf-8")
+    if "static.cloudflareinsights.com/beacon.min.js" in html:
+        continue
+    if "</head>" in html:
+        html = html.replace("</head>", snippet + "\\n</head>", 1)
+    elif "</body>" in html:
+        html = html.replace("</body>", snippet + "\\n</body>", 1)
+    else:
+        continue
+    page.write_text(html, encoding="utf-8")
+    injected += 1
+print(f"Cloudflare Web Analytics beacon injected into {injected} HTML pages.")
 PY
-fi
 echo "Cloudflare Pages output prepared at: $OUT"
